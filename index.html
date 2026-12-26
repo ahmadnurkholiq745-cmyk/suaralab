@@ -57,6 +57,83 @@
     .progress-indeterminate {
       animation: indeterminateBar 1.35s ease-in-out infinite;
     }
+    /* ===== LIQUID GLASS EFFECT ===== */
+.studio-panel {
+  background: rgba(16, 16, 26, 0.58) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* Wadah kapsul kaca (pill bar) */
+.liquid-bar {
+  position: relative;
+  border-radius: 9999px !important;
+  background: rgba(20, 20, 32, 0.48) !important;
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.liquid-bar > button {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+  transition: color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+/* Lensa kaca cair yang bergeser */
+.liquid-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 100% at 30% 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 55%, rgba(129, 140, 248, 0.16) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(99, 102, 241, 0.28),
+    0 6px 20px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(129, 140, 248, 0.22);
+  backdrop-filter: blur(8px) brightness(1.18) contrast(1.08);
+  -webkit-backdrop-filter: blur(8px) brightness(1.18) contrast(1.08);
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1.45, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+  will-change: transform, width;
+}
+
+/* Efek membesar seperti tetesan air saat bergeser */
+.liquid-indicator.is-moving {
+  filter: brightness(1.22);
+}
+
+.liquid-indicator::after {
+  content: "";
+  position: absolute;
+  inset: 2px 10% auto 10%;
+  height: 36%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  opacity: 0.7;
+}
   </style>
 </head>
 <body class="pb-40 sm:pb-36 selection:bg-indigo-500/40 selection:text-white">
@@ -2907,5 +2984,83 @@
       });
     });
   </script>
+ <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const setupLiquidBar = (barEl, buttonSelector, getActiveBtn) => {
+      if (!barEl) return;
+      barEl.classList.add('liquid-bar');
+
+      let indicator = barEl.querySelector(':scope > .liquid-indicator');
+      if (!indicator) {
+        indicator = document.createElement('div');
+        indicator.className = 'liquid-indicator';
+        barEl.prepend(indicator);
+      }
+
+      const moveTo = (btn, bounce = true) => {
+        if (!btn) return;
+        const barRect = barEl.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        if (btnRect.width === 0) return;
+
+        const x = btnRect.left - barRect.left;
+        const w = btnRect.width;
+
+        indicator.style.width = `${w}px`;
+        indicator.style.transform = `translateX(${x}px)${bounce ? ' scaleY(1.12) scaleX(1.04)' : ''}`;
+        indicator.classList.add('is-moving');
+
+        if (bounce) {
+          clearTimeout(indicator._t);
+          indicator._t = setTimeout(() => {
+            indicator.style.transform = `translateX(${x}px) scaleY(1) scaleX(1)`;
+            indicator.classList.remove('is-moving');
+          }, 190);
+        }
+      };
+
+      const sync = (bounce = false) => {
+        const active = getActiveBtn() || barEl.querySelector(buttonSelector);
+        moveTo(active, bounce);
+      };
+
+      barEl.addEventListener('click', (e) => {
+        const btn = e.target.closest(buttonSelector);
+        if (!btn) return;
+        btn.style.transform = 'scale(0.94)';
+        setTimeout(() => (btn.style.transform = ''), 160);
+        requestAnimationFrame(() => moveTo(btn, true));
+      });
+
+      window.addEventListener('resize', () => sync(false));
+      setTimeout(() => sync(false), 60);
+    };
+
+    // 1. Toggle Mesin (AI Gemini / Browser)
+    const engineBar = document.getElementById('btnEngineAI')?.parentElement;
+    setupLiquidBar(engineBar, 'button', () =>
+      engineBar?.querySelector('button.bg-indigo-600, button.bg-emerald-600')
+    );
+
+    // 2. Mode Kecepatan (Kilat / Seimbang / Utuh)
+    const speedBar = document.querySelector('.speed-mode-btn')?.parentElement;
+    setupLiquidBar(speedBar, '.speed-mode-btn', () =>
+      speedBar?.querySelector('.border-cyan-400\\/35, .border-indigo-400\\/40')
+    );
+
+    // 3. Tab Studio (Setelan Vokal / Bagian Kalimat / Riwayat)
+    const studioTabBar = document.getElementById('tabBtnSettings')?.parentElement;
+    setupLiquidBar(studioTabBar, '.studio-tab-btn', () =>
+      studioTabBar?.querySelector('.border-indigo-500')
+    );
+
+    // 4. Filter Gender (Semua / Pria / Wanita / Animasi)
+    const genderBar = document.querySelector('.gender-tab')?.parentElement;
+    setupLiquidBar(genderBar, '.gender-tab', () =>
+      genderBar?.querySelector('.bg-indigo-600')
+    );
+  });
+ </script>
+  
 </body>
 </html>
