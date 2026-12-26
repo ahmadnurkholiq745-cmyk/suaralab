@@ -3145,6 +3145,7 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
 
       // Salin JSON
       btnCopyJson?.addEventListener('click', async () => {
+        <button id="btnSttExportJson" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold transition-colors">Export .JSON</button>
         const payload = buildPayload();
         if (!payload.fullText) { alert('Belum ada teks transkrip.'); return; }
         const jsonStr = JSON.stringify(payload, null, 2);
