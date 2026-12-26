@@ -2,665 +2,413 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#7c3aed" />
-  <title>SuaraLab — Studio Text-to-Speech Indonesia</title>
-  <!-- Font Inter untuk tipografi tajam & bersih -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS CDN -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SuaraLab — Studio Text-to-Speech &amp; Transkrip AI</title>
+  <meta name="theme-color" content="#0b0b12" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
           colors: {
             studio: {
-              bg: '#09090b',
-              panel: '#121215',
-              card: '#18181b',
-              hover: '#222227',
-              border: '#27272a',
-            },
-          },
-        },
-      },
+              bg: '#09090f',
+              panel: '#11111a',
+              card: '#161622',
+              hover: '#1e1e2e',
+              border: 'rgba(255,255,255,0.09)',
+            }
+          }
+        }
+      }
     };
   </script>
   <style>
-    /* Reset & dasar tema gelap obsidian studio */
-    * {
-      box-sizing: border-box;
-    }
-    html {
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; }
     html, body {
-      background-color: #06060b;
-      background-image:
-        radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.28), transparent 40%),
-        radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.22), transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(217, 70, 239, 0.20), transparent 45%);
-      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top left, #17152e 0%, #09090f 45%, #07070c 100%);
       color: #f4f4f5;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
     }
-
-    /* Kartu Utama: Liquid Glass */
-    .studio-surface {
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.10) 0%,
-        rgba(255, 255, 255, 0.03) 50%,
-        rgba(255, 255, 255, 0.07) 100%
-      );
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow:
-        0 20px 50px -20px rgba(0, 0, 0, 0.7),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    .studio-panel {
+      background: rgba(17, 17, 26, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
     }
-
-    /* Sub-kartu / Kotak Dalam: Liquid Glass Tipis */
     .studio-subcard {
-      background: linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.08) 0%,
-        rgba(255, 255, 255, 0.02) 100%
-      );
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
     }
-
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(161, 161, 170, 0.25);
-      border-radius: 999px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(161, 161, 170, 0.45);
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Gaya slider parameter suara halus */
-    input[type="range"].studio-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
-      outline: none;
-      cursor: pointer;
-    }
-    input[type="range"].studio-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      background: #818cf8;
-      border: 2px solid #eef2ff;
-      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.55);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.14);
-      box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.2);
-    }
-    input[type="range"].studio-slider::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      background: #818cf8;
-      border: 2px solid #eef2ff;
-      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.55);
-      transition: transform 0.14s ease;
-    }
-    /* Animasi spinner & progress bar shimmer */
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
-    .spinner-ring {
-      animation: spinSlow 0.75s linear infinite;
-    }
-    @keyframes shimmerSlide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(220%); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .spinner-ring { animation: spinRing 0.8s linear infinite; }
+    @keyframes indeterminateBar {
+      0% { transform: translateX(-100%); width: 45%; }
+      50% { transform: translateX(40%); width: 55%; }
+      100% { transform: translateX(220%); width: 45%; }
     }
     .progress-indeterminate {
-      position: relative;
-      overflow: hidden;
-    }
-    .progress-indeterminate::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(199, 210, 254, 0.85), transparent);
-      animation: shimmerSlide 1.15s ease-in-out infinite;
+      animation: indeterminateBar 1.35s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#08080c] text-zinc-100 antialiased selection:bg-indigo-500/35 selection:text-indigo-50">
-  <!-- Efek cahaya ambient halus -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
-    <div class="absolute -top-48 left-1/4 w-[520px] h-[520px] bg-indigo-600/[0.12] rounded-full blur-[110px]"></div>
-    <div class="absolute top-1/4 -right-32 w-[420px] h-[420px] bg-fuchsia-600/10 rounded-full blur-[110px]"></div>
-    <div class="absolute bottom-0 left-1/3 w-[480px] h-[280px] bg-cyan-500/[0.06] rounded-full blur-[120px]"></div>
-  </div>
+<body class="pb-40 sm:pb-36 selection:bg-indigo-500/40 selection:text-white">
+  <!-- Hidden Audio Element -->
+  <audio id="audioPlayer" preload="auto"></audio>
 
-  <!-- Elemen audio tunggal tersembunyi -->
-  <audio id="audioPlayer" preload="auto" playsinline class="hidden"></audio>
-
-  <!-- HEADER UTAMA -->
-  <header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#08080c]/80 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
+  <!-- HEADER -->
+  <header class="sticky top-0 z-20 border-b border-white/[0.08] bg-[#0b0b13]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-600/25 shrink-0">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M12 3v18M8 7v10M16 7v10M4 10v4M20 10v4" />
+            <path d="M12 3v18M8 7v10M4 10v4M16 7v10M20 10v4" />
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">SuaraLab</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">Studio</span>
-            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              30 Suara Unik • 12 Bahasa
-            </span>
-          </div>
-          <p class="text-[11px] text-zinc-400 leading-none mt-0.5 truncate">Text-to-Speech Indonesia &amp; Cerita Animasi</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">SuaraLab Studio</h1>
+          <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate">30 Karakter AI • 12 Bahasa • Unduh .WAV/.MP3 • Transkrip STT</p>
         </div>
       </div>
 
-      <!-- Status Lingkungan & Kontrol API -->
       <div class="flex items-center gap-2 shrink-0">
-        <span id="envBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300">
+        <div id="envBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-[10px] font-semibold text-zinc-300">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span id="envBadgeText">Lingkungan Standar</span>
-        </span>
-        <button id="btnOpenApiModal" type="button" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.05] hover:bg-white/10 border border-white/10 text-zinc-100 transition-colors">
-          <svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="7.5" cy="15.5" r="5.5" />
-            <path d="m21 2-9.6 9.6M15.5 7.5l3 3" />
+          <span id="envBadgeText">Browser Mandiri</span>
+        </div>
+        <button id="btnOpenApiModal" type="button" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-100 transition-colors">
+          <svg class="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="15" r="4" />
+            <path d="m10.85 12.15 9.15-9.15M18 5l2 2M15 8l2 2" />
           </svg>
           <span>API Key</span>
-          <span id="apiKeyDot" class="hidden w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#08080c]" title="Kunci API Kustom Aktif"></span>
+          <span id="apiKeyDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#0b0b13]"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- KONTEN UTAMA -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-56 sm:pb-40 space-y-5">
-    <!-- Banner Fallback / Error AI -->
-    <section id="fallbackBanner" class="hidden rounded-2xl border border-amber-500/35 bg-amber-500/10 backdrop-blur-md p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-lg shadow-amber-950/25">
-      <div class="flex items-start gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-            <path d="M12 9v4M12 17h.01" />
-          </svg>
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+    <!-- FALLBACK BANNER -->
+    <div id="fallbackBanner" class="hidden rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="flex items-center gap-2 text-xs font-bold text-amber-200">
+          <span>Suara AI Sedang Terkendala</span>
         </div>
-        <div class="min-w-0">
-          <h2 class="text-xs sm:text-sm font-bold text-amber-200">Suara AI mengalami kendala</h2>
-          <p id="fallbackErrorDetail" class="text-[11px] sm:text-xs text-amber-100/85 mt-0.5 break-words leading-relaxed">
-            Tidak dapat terhubung ke layanan Gemini TTS saat ini.
-          </p>
-        </div>
+        <p id="fallbackErrorDetail" class="text-[11px] text-amber-100/85 leading-relaxed">Gagal menghubungi layanan Gemini TTS.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="btnFallbackResetKey" type="button" class="hidden px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-100 transition-colors">
-          Reset Kunci Kustom
-        </button>
-        <button id="btnFallbackApiKey" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-100 transition-colors">
-          Atur API Key
-        </button>
-        <button id="btnFallbackRetryAI" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-100 transition-colors">
-          Coba Lagi AI
-        </button>
-        <button id="btnFallbackBrowser" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-100 transition-colors">
-          Browser Instan
-        </button>
-        <button id="btnDismissFallback" type="button" class="p-1.5 rounded-lg text-amber-200/80 hover:text-white hover:bg-amber-500/20 transition-colors" aria-label="Tutup peringatan">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+        <button id="btnFallbackResetKey" type="button" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-amber-100 transition-colors">Reset Key</button>
+        <button id="btnFallbackApiKey" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-white transition-colors">Atur API Key</button>
+        <button id="btnFallbackRetryAI" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Coba Ulang AI</button>
+        <button id="btnFallbackBrowser" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">Pakai Browser</button>
+        <button id="btnDismissFallback" type="button" class="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors" aria-label="Tutup">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
-    </section>
+    </div>
 
-    <!-- Layout Studio Dua Kolom Seimbang (Mobile: Editor di atas, Library di bawah) -->
+    <!-- GRID UTAMA: WORKSPACE KIRI & KOLEKSI SUARA KANAN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- SIDEBAR KIRI (4/12): LIBRARY 30 KARAKTER SUARA STICKY -->
-      <aside id="voiceLibraryPanel" class="order-2 lg:order-1 lg:col-span-4 lg:sticky lg:top-20 studio-surface rounded-2xl p-4 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span>Library Suara</span>
-              <span id="voiceVisibleCount" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">30</span>
-            </h2>
-            <p class="text-[11px] text-zinc-400 mt-0.5">16 Laki-laki • 14 Perempuan (14 Animasi)</p>
-          </div>
-          <span class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] border border-white/[0.08] text-emerald-300 shrink-0">0 Duplikat</span>
-        </div>
-
-        <!-- Tab Filter Gender & Kategori Animasi -->
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/35 border border-white/[0.06]">
-          <button type="button" data-gender-filter="all" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all bg-indigo-600 text-white shadow">
-            Semua
-          </button>
-          <button type="button" data-gender-filter="male" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-zinc-400 hover:text-white hover:bg-white/[0.05]">
-            Laki
-          </button>
-          <button type="button" data-gender-filter="female" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-zinc-400 hover:text-white hover:bg-white/[0.05]">
-            Peremp.
-          </button>
-          <button type="button" data-gender-filter="anim" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-zinc-400 hover:text-white hover:bg-white/[0.05]">
-            Animasi
-          </button>
-        </div>
-
-        <!-- Kotak Pencarian Instan -->
-        <div class="relative">
-          <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            id="voiceSearchInput"
-            type="text"
-            placeholder="Cari karakter, peran, atau voice..."
-            class="w-full rounded-xl bg-black/35 border border-white/[0.08] pl-9 pr-14 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/30 transition-all"
-          />
-          <button id="btnClearVoiceFilter" type="button" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.08] hover:bg-white/15 text-zinc-200 transition-colors">
-            Reset
-          </button>
-        </div>
-
-        <!-- Daftar Kartu Suara Lega -->
-        <div id="voiceGrid" class="custom-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 max-h-[430px] lg:max-h-[calc(100vh-330px)] overflow-y-auto pr-1">
-          <!-- Dirender dinamis oleh JavaScript -->
-        </div>
-
-        <!-- State Kosong Pencarian -->
-        <div id="voiceEmptyState" class="hidden rounded-xl border border-dashed border-white/[0.12] bg-black/20 p-6 text-center space-y-2">
-          <p class="text-xs font-semibold text-zinc-300">Tidak ada karakter suara yang cocok.</p>
-          <p class="text-[11px] text-zinc-500">Coba kata kunci lain atau tampilkan semua karakter.</p>
-          <button id="btnEmptyResetFilter" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
-            Reset Filter
-          </button>
-        </div>
-      </aside>
-
-      <!-- PANGGUNG KANAN (8/12): EDITOR UTAMA + PANEL BERTAB -->
-      <div class="order-1 lg:order-2 lg:col-span-8 space-y-5">
-        <!-- KARTU EDITOR STUDIO -->
-        <section class="studio-surface rounded-2xl overflow-hidden">
-          <!-- Strip Atas: Karakter Aktif + Mesin -->
-          <div class="px-4 sm:px-5 py-3.5 border-b border-white/[0.06] bg-white/[0.02] flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <!-- Active Voice Pill -->
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="selectedVoiceAvatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-sm font-extrabold text-white shadow-lg shrink-0 ring-1 ring-white/15">
-                A
+      <!-- KOLOM KIRI: EDITOR TEKS & STUDIO -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Kartu Karakter Terpilih -->
+        <section class="studio-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="selectedVoiceAvatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-sm font-extrabold text-white shadow-lg shrink-0 ring-1 ring-white/15">A</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="selectedVoiceName" class="text-sm font-bold text-white">Ardi</h2>
+                <span id="selectedVoiceMeta" class="px-1.5 py-0.5 rounded bg-black/35 border border-white/[0.08] text-[10px] font-mono text-zinc-300">Charon</span>
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm font-bold text-white" id="selectedVoiceName">Ardi</span>
-                  <span id="selectedVoiceMeta" class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 truncate">Charon</span>
-                </div>
-                <p id="selectedVoiceRole" class="text-[11px] text-zinc-400 truncate max-w-[260px]">Narator Berita &amp; Dokumenter</p>
-              </div>
-              <div class="flex items-center gap-1.5 ml-auto md:ml-1 shrink-0">
-                <button id="btnPreviewSelected" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 transition-colors">
-                  Uji
-                </button>
-                <button id="btnJumpVoices" type="button" class="lg:hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 transition-colors">
-                  Ganti
-                </button>
-              </div>
-            </div>
-
-            <!-- Switcher Mesin Suara -->
-            <div class="flex items-center justify-between md:justify-end gap-2">
-              <div class="inline-flex p-1 rounded-xl bg-black/40 border border-white/[0.07]">
-                <button id="btnEngineAI" type="button" class="px-3 py-1 rounded-lg text-[11px] font-semibold transition-all bg-indigo-600 text-white shadow">
-                  AI Gemini
-                </button>
-                <button id="btnEngineBrowser" type="button" class="px-3 py-1 rounded-lg text-[11px] font-semibold transition-all text-zinc-400 hover:text-white">
-                  Browser
-                </button>
-              </div>
-              <span id="browserVoiceStatus" class="hidden xl:inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                <span id="engineStatusLabel">30 suara aktif</span>
-              </span>
+              <p id="selectedVoiceRole" class="text-[11px] text-zinc-400 truncate mt-0.5">Narator Berita &amp; Dokumenter</p>
             </div>
           </div>
-
-          <!-- Isi Editor -->
-          <div class="p-4 sm:p-5 space-y-4">
-            <!-- Baris Kontrol Bahasa, Nada Cerita & Contoh Cepat -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="studio-subcard rounded-xl p-2.5 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 px-0.5">
-                  <label for="selectLanguage" class="text-[11px] font-semibold text-zinc-200 flex items-center gap-1.5">
-                    <span>Bahasa</span>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">ID Wajib</span>
-                  </label>
-                  <button id="btnResetLangID" type="button" class="hidden text-[10px] font-semibold text-indigo-300 hover:text-indigo-200 transition-colors">
-                    Kembali ke ID
-                  </button>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <select id="selectLanguage" class="flex-1 min-w-0 rounded-lg bg-black/40 border border-white/[0.08] px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500/70">
-                    <!-- Opsi bahasa dirender dinamis -->
-                  </select>
-                  <button id="btnLoadLangSample" type="button" title="Muat contoh teks bahasa ini" class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-200 transition-colors shrink-0">
-                    Contoh
-                  </button>
-                </div>
-              </div>
-
-              <div class="studio-subcard rounded-xl p-2.5 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 px-0.5">
-                  <label for="selectStoryTone" class="text-[11px] font-semibold text-zinc-200">Nada &amp; Emosi Cerita</label>
-                  <span id="detectedToneBadge" class="text-[10px] font-medium text-emerald-300 truncate max-w-[140px]">Otomatis</span>
-                </div>
-                <select id="selectStoryTone" class="w-full rounded-lg bg-black/40 border border-white/[0.08] px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500/70">
-                  <option value="auto">Otomatis (Sesuai Isi Teks)</option>
-                  <option value="story">Bercerita Alami</option>
-                  <option value="happy">Ceria / Animasi</option>
-                  <option value="epic">Tegang / Epik Aksi</option>
-                  <option value="mystery">Misterius / Horor</option>
-                  <option value="sad">Sedih / Haru</option>
-                  <option value="news">Formal / Berita</option>
-                  <option value="calm">Tenang / Relaksasi</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Baris Preset Contoh Teks -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1 min-w-0">
-                <span id="textSectionLabel" class="sr-only">Teks Naskah Bahasa Indonesia</span>
-                <button type="button" data-sample="animasi" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 transition-colors">Animasi</button>
-                <button type="button" data-sample="narasi" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 transition-colors">Narasi</button>
-                <button type="button" data-sample="iklan" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 transition-colors">Iklan</button>
-                <button type="button" data-sample="berita" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 transition-colors">Berita</button>
-                <button type="button" data-sample="podcast" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 transition-colors">Podcast</button>
-                <button type="button" data-sample="dongeng" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 transition-colors">Dongeng</button>
-                <button type="button" data-sample="cs" class="sample-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 transition-colors">CS Ramah</button>
-              </div>
-              <button id="btnClearText" type="button" class="shrink-0 text-[11px] font-medium text-zinc-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition-colors">
-                Hapus
-              </button>
-            </div>
-
-            <!-- Bingkai Editor Teks Terpadu dengan Status Footer -->
-            <div class="rounded-2xl bg-black/40 border border-white/[0.09] focus-within:border-indigo-500/60 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all overflow-hidden">
-              <textarea
-                id="textInput"
-                rows="6"
-                maxlength="4000"
-                placeholder="Ketik atau tempel naskah berbahasa Indonesia yang ingin diubah menjadi suara karakter..."
-                class="custom-scroll w-full bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed text-zinc-100 placeholder-zinc-500 focus:outline-none resize-y min-h-[150px]"
-              ></textarea>
-              <!-- Progress Bar Tipis Saat Loading / Streaming -->
-              <div id="genProgressBarWrap" class="hidden h-1 w-full bg-white/[0.06] overflow-hidden">
-                <div id="genProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-all duration-300 progress-indeterminate" style="width: 100%"></div>
-              </div>
-              <!-- Footer Statistik Teks di dalam Editor -->
-              <div class="px-4 py-2 border-t border-white/[0.06] bg-white/[0.015] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 tabular-nums">
-                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <span><strong id="statChars" class="text-zinc-200 font-semibold">0</strong>/4000</span>
-                  <span class="text-zinc-600">•</span>
-                  <span><strong id="statWords" class="text-zinc-200 font-semibold">0</strong> kata</span>
-                  <span class="text-zinc-600">•</span>
-                  <span><strong id="statChunks" class="text-zinc-200 font-semibold">0</strong> bagian</span>
-                  <span class="text-zinc-600">•</span>
-                  <span>Est. <strong id="statDuration" class="text-zinc-200 font-semibold">0d</strong></span>
-                </div>
-                <span id="genElapsedText" class="hidden text-indigo-300 font-semibold font-mono text-[11px]">0.0d</span>
-              </div>
-            </div>
-
-            <!-- Baris Mode Kecepatan & Tombol Aksi Utama -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
-              <!-- Segmented Mode Kecepatan -->
-              <div class="space-y-1">
-                <div class="inline-flex p-1 rounded-xl bg-black/40 border border-white/[0.07] w-full sm:w-auto">
-                  <button type="button" data-speed-mode="fast" class="speed-mode-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all bg-cyan-500/20 text-cyan-200 border border-cyan-400/35">
-                    Kilat
-                  </button>
-                  <button type="button" data-speed-mode="balanced" class="speed-mode-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all text-zinc-400 hover:text-white border border-transparent">
-                    Seimbang
-                  </button>
-                  <button type="button" data-speed-mode="full" class="speed-mode-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all text-zinc-400 hover:text-white border border-transparent">
-                    Utuh (1x)
-                  </button>
-                </div>
-                <p id="speedModeDesc" class="text-[10px] text-zinc-400 px-1">Audio pertama cepat • prefetch paralel 2x</p>
-              </div>
-
-              <!-- Tombol Aksi -->
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btnStopTop" type="button" title="Hentikan" class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/[0.05] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/35 text-zinc-300 hover:text-rose-300 transition-colors shrink-0">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                    <rect x="6" y="6" width="12" height="12" rx="2" />
-                  </svg>
-                </button>
-                <button id="btnDownloadTop" type="button" disabled title="Unduh Audio" class="inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl text-xs font-semibold bg-white/[0.05] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-500/35 text-zinc-200 hover:text-emerald-200 transition-colors disabled:opacity-35 disabled:cursor-not-allowed shrink-0">
-                  <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  <span id="btnDownloadTopLabel" class="hidden sm:inline">.WAV</span>
-                </button>
-                <button id="btnGenerate" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-11 px-5 sm:px-6 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-500 hover:via-violet-500 hover:to-fuchsia-500 active:scale-[0.98] shadow-lg shadow-indigo-600/30 transition-all disabled:opacity-65 disabled:cursor-not-allowed">
-                  <svg id="btnGenerateIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z" />
-                  </svg>
-                  <span id="btnGenerateLabel">Hasilkan &amp; Putar</span>
-                </button>
-              </div>
-            </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnPreviewSelected" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 transition-colors">Uji Suara</button>
+            <button id="btnJumpVoices" type="button" class="lg:hidden px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 transition-colors">Pilih Suara</button>
           </div>
         </section>
 
-        <!-- PANEL BERTAB MODERN: PENGATURAN | SOROTAN TEKS | RIWAYAT -->
-        <section class="studio-surface rounded-2xl overflow-hidden">
-          <!-- Tab Header -->
-          <div class="px-3 sm:px-4 pt-2.5 border-b border-white/[0.06] flex items-center gap-1 overflow-x-auto no-scrollbar bg-white/[0.015]">
-            <button id="tabBtnSettings" type="button" data-studio-tab="settings" class="studio-tab-btn relative px-3.5 py-2.5 text-xs font-semibold text-white border-b-2 border-indigo-500 transition-colors whitespace-nowrap">
-              Pengaturan Suara
-            </button>
-            <button id="tabBtnHighlight" type="button" data-studio-tab="highlight" class="studio-tab-btn relative inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors whitespace-nowrap">
-              <span>Sorotan Teks</span>
-              <span id="tabHighlightDot" class="hidden w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-            </button>
-            <button id="tabBtnHistory" type="button" data-studio-tab="history" class="studio-tab-btn relative inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors whitespace-nowrap">
-              <span>Riwayat</span>
-              <span id="tabHistoryBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-zinc-300">0</span>
-            </button>
+        <!-- Panel Utama Text-to-Speech -->
+        <section class="studio-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <!-- Baris Pilihan Mesin, Bahasa & Nada -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="inline-flex items-center p-1 rounded-xl bg-black/35 border border-white/[0.08] gap-1">
+              <button id="btnEngineAI" type="button" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white shadow transition-all">AI Gemini</button>
+              <button id="btnEngineBrowser" type="button" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition-all">Browser (Gratis)</button>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span id="browserVoiceStatus" class="hidden text-emerald-300"></span>
+              <span id="engineStatusLabel" class="text-zinc-400">30 suara aktif</span>
+            </div>
           </div>
 
-          <!-- Tab 1: Pengaturan Parameter Suara -->
-          <div id="tabPanelSettings" class="p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs text-zinc-400">Sesuaikan tempo, nada, ekspresi karakter, dan perilaku fallback.</p>
-              <button id="btnResetParams" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/[0.05] hover:bg-white/10 border border-white/[0.08] text-zinc-200 transition-colors shrink-0">
-                Reset Default
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="studio-subcard rounded-xl p-3 space-y-2">
-                <div class="flex justify-between text-xs">
-                  <label for="sliderSpeed" class="text-zinc-300 font-medium">Kecepatan</label>
-                  <span id="valSpeed" class="font-bold text-indigo-300 tabular-nums">1.00x</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="selectLanguage" class="text-[11px] font-semibold text-zinc-300">Bahasa Naskah</label>
+                <div class="flex items-center gap-2 text-[10px]">
+                  <button id="btnResetLangID" type="button" class="hidden text-indigo-300 hover:text-indigo-200 font-semibold">Reset ID</button>
+                  <button id="btnLoadLangSample" type="button" class="text-cyan-300 hover:text-cyan-200 font-semibold">Contoh Bahasa</button>
                 </div>
-                <input id="sliderSpeed" type="range" min="0.65" max="1.45" step="0.02" value="1" class="studio-slider" />
               </div>
-              <div class="studio-subcard rounded-xl p-3 space-y-2">
-                <div class="flex justify-between text-xs">
-                  <label for="sliderPitch" class="text-zinc-300 font-medium">Nada (Pitch)</label>
-                  <span id="valPitch" class="font-bold text-indigo-300 tabular-nums">1.00x</span>
-                </div>
-                <input id="sliderPitch" type="range" min="0.7" max="1.3" step="0.02" value="1" class="studio-slider" />
-              </div>
-              <div class="studio-subcard rounded-xl p-3 space-y-2">
-                <div class="flex justify-between text-xs">
-                  <label for="sliderExpr" class="text-zinc-300 font-medium">Ekspresi / Gaya</label>
-                  <span id="valExpr" class="font-bold text-indigo-300">Natural</span>
-                </div>
-                <input id="sliderExpr" type="range" min="1" max="4" step="1" value="2" class="studio-slider" />
-              </div>
-              <div class="studio-subcard rounded-xl p-3 space-y-2">
-                <div class="flex justify-between text-xs">
-                  <label for="sliderVolume" class="text-zinc-300 font-medium">Volume</label>
-                  <span id="valVolume" class="font-bold text-indigo-300 tabular-nums">100%</span>
-                </div>
-                <input id="sliderVolume" type="range" min="0" max="1" step="0.05" value="1" class="studio-slider" />
-              </div>
+              <select id="selectLanguage" class="w-full rounded-xl bg-studio-card border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
             </div>
 
-            <!-- Auto-Fallback Toggle -->
-            <label class="studio-subcard flex items-start gap-3 p-3 rounded-xl cursor-pointer hover:border-emerald-500/35 transition-colors">
-              <input id="toggleAutoFallback" type="checkbox" checked class="mt-0.5 accent-emerald-500 w-4 h-4 rounded shrink-0" />
-              <div>
-                <div class="text-xs font-semibold text-zinc-100">Auto-Fallback Awal Saja (Kunci Suara Aman)</div>
-                <div class="text-[11px] text-zinc-400 leading-snug mt-0.5">Hanya mengalihkan ke Browser Instan bila bagian pertama gagal — tidak akan pernah mengganti suara di tengah cerita.</div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="selectStoryTone" class="text-[11px] font-semibold text-zinc-300">Nada / Emosi Cerita</label>
+                <span id="detectedToneBadge" class="text-[10px] font-semibold text-fuchsia-300">Otomatis: Bercerita</span>
               </div>
-            </label>
-
-            <!-- Pilihan Voice Browser Khusus Saat Mode Browser Instan -->
-            <div id="browserVoicePickerRow" class="hidden pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
-              <label for="selectBrowserVoice" class="text-[11px] font-semibold text-zinc-300 shrink-0">Suara Perangkat (Web Speech):</label>
-              <select id="selectBrowserVoice" class="flex-1 rounded-xl bg-black/40 border border-white/[0.08] px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500/70">
-                <option value="">Otomatis (Indonesia terbaik)</option>
+              <select id="selectStoryTone" class="w-full rounded-xl bg-studio-card border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <option value="auto">Otomatis (Deteksi Cerdas)</option>
+                <option value="story">Bercerita</option>
+                <option value="happy">Ceria / Animasi</option>
+                <option value="epic">Tegang / Epik</option>
+                <option value="mystery">Misterius</option>
+                <option value="sad">Sedih / Haru</option>
+                <option value="news">Formal / Berita</option>
+                <option value="calm">Tenang</option>
               </select>
             </div>
           </div>
 
-          <!-- Tab 2: Sorotan Kalimat Aktif (Streaming Chunks) -->
-          <div id="tabPanelHighlight" class="hidden p-4 sm:p-5 space-y-3">
-            <div id="sentenceHighlightSection" class="hidden space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-xs text-zinc-400">Klik potongan kalimat yang sudah siap untuk langsung melompat ke sana.</p>
-                <span id="chunkSummaryBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 shrink-0">Memutar 0/0</span>
-              </div>
-              <div id="sentenceHighlightBox" class="custom-scroll flex flex-wrap gap-2 max-h-56 overflow-y-auto">
-                <!-- Tombol kalimat aktif dirender dinamis -->
-              </div>
+          <!-- Template Cepat -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] text-zinc-500 mr-1">Contoh:</span>
+            <button type="button" data-sample="animasi" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">Animasi</button>
+            <button type="button" data-sample="narasi" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">Narasi</button>
+            <button type="button" data-sample="iklan" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">Iklan</button>
+            <button type="button" data-sample="berita" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">Berita</button>
+            <button type="button" data-sample="podcast" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">Podcast</button>
+            <button type="button" data-sample="dongeng" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">Dongeng</button>
+            <button type="button" data-sample="cs" class="sample-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">CS</button>
+          </div>
+
+          <!-- Input Naskah -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label id="textSectionLabel" for="textInput" class="text-xs font-semibold text-zinc-200">Naskah Teks</label>
+              <button id="btnClearText" type="button" class="text-[11px] font-semibold text-zinc-400 hover:text-rose-300 transition-colors">Bersihkan</button>
             </div>
-            <div id="sentenceHighlightEmpty" class="rounded-xl border border-dashed border-white/10 bg-black/20 p-6 text-center text-xs text-zinc-400">
-              Sorotan bagian kalimat aktif akan tampil otomatis saat naskah diproses dalam beberapa bagian (mode <strong>Kilat</strong> atau <strong>Seimbang</strong>).
+            <textarea
+              id="textInput"
+              rows="5"
+              placeholder="Ketik atau tempel naskah cerita, dialog animasi, berita, atau iklan di sini..."
+              class="custom-scroll w-full rounded-2xl bg-black/35 border border-white/10 p-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 leading-relaxed resize-y"
+            ></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+              <div class="flex flex-wrap items-center gap-3 tabular-nums">
+                <span><strong id="statChars" class="text-zinc-200">0</strong> karakter</span>
+                <span><strong id="statWords" class="text-zinc-200">0</strong> kata</span>
+                <span><strong id="statChunks" class="text-zinc-200">0</strong> bagian</span>
+                <span>± <strong id="statDuration" class="text-zinc-200">0d</strong></span>
+              </div>
+              <span id="genElapsedText" class="hidden font-mono text-cyan-300 font-semibold tabular-nums">0.0d</span>
+            </div>
+            <div id="genProgressBarWrap" class="hidden h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+              <div id="genProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-violet-500 rounded-full transition-all duration-300"></div>
             </div>
           </div>
 
-          <!-- Tab 3: Riwayat Generasi -->
-          <div id="tabPanelHistory" class="hidden p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <h3 class="text-xs font-bold text-white uppercase tracking-wider">Tersimpan</h3>
-                <span id="historyCount" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.06] border border-white/[0.08] text-zinc-300">0</span>
+          <!-- Mode Kecepatan & Auto Fallback -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 p-1 rounded-xl bg-black/30 border border-white/[0.06]">
+                <button type="button" data-speed-mode="fast" class="speed-mode-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all border">Kilat</button>
+                <button type="button" data-speed-mode="balanced" class="speed-mode-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all border">Seimbang</button>
+                <button type="button" data-speed-mode="full" class="speed-mode-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all border">Utuh (1x)</button>
               </div>
-              <button id="btnClearHistory" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 transition-colors">
-                Bersihkan
-              </button>
+              <p id="speedModeDesc" class="text-[10px] text-zinc-400">Audio pertama cepat • prefetch paralel 2x</p>
             </div>
-            <p class="text-[11px] text-zinc-500 -mt-1">Audio .WAV disimpan sementara di memori/IndexedDB (maks. 10 item).</p>
-            <div id="historyList" class="custom-scroll space-y-2 max-h-72 overflow-y-auto pr-1">
-              <!-- Item riwayat dirender dinamis -->
+
+            <label class="inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer select-none">
+              <input id="toggleAutoFallback" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-500 cursor-pointer" />
+              <span>Auto alih ke Browser jika AI gagal</span>
+            </label>
+          </div>
+
+          <!-- Tombol Aksi Utama -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="btnGenerate" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] text-white shadow-lg shadow-indigo-600/30 transition-all disabled:opacity-50">
+              <svg id="btnGenerateIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z" /></svg>
+              <span id="btnGenerateLabel">Hasilkan &amp; Putar</span>
+            </button>
+            <button id="btnStopTop" type="button" class="px-4 py-3 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 transition-colors">Hentikan</button>
+            <button id="btnDownloadTop" type="button" disabled class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 transition-colors disabled:opacity-35 disabled:cursor-not-allowed">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="btnDownloadTopLabel">.WAV</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Panel Tab Studio: Pengaturan / Sorotan / Riwayat -->
+        <section class="studio-panel rounded-2xl overflow-hidden">
+          <div class="flex items-center border-b border-white/[0.08] px-2 pt-2 gap-1">
+            <button id="tabBtnSettings" type="button" data-studio-tab="settings" class="studio-tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-indigo-500 text-white transition-colors">Setelan Vokal</button>
+            <button id="tabBtnHighlight" type="button" data-studio-tab="highlight" class="studio-tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1.5">
+              <span>Bagian Kalimat</span>
+              <span id="tabHighlightDot" class="hidden w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            </button>
+            <button id="tabBtnHistory" type="button" data-studio-tab="history" class="studio-tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1.5">
+              <span>Riwayat</span>
+              <span id="tabHistoryBadge" class="px-1.5 py-0.5 rounded-full bg-white/[0.08] text-[10px] text-zinc-300">0</span>
+            </button>
+          </div>
+
+          <!-- Tab 1: Setelan Vokal -->
+          <div id="tabPanelSettings" class="p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-200">Kontrol Ekspresi &amp; Kecepatan</span>
+              <button id="btnResetParams" type="button" class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200">Reset Karakter</button>
             </div>
-            <div id="historyEmpty" class="rounded-xl border border-dashed border-white/10 bg-black/20 p-6 text-center text-xs text-zinc-400">
-              Belum ada riwayat audio. Hasilkan suara pertama Anda untuk menyimpannya di sini.
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="space-y-1.5">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-zinc-300">Kecepatan Bicara</span>
+                  <span id="valSpeed" class="font-mono text-indigo-300">0.98x</span>
+                </div>
+                <input id="sliderSpeed" type="range" min="0.7" max="1.4" step="0.02" value="0.98" class="w-full accent-indigo-500 cursor-pointer" />
+              </label>
+              <label class="space-y-1.5">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-zinc-300">Nada / Pitch</span>
+                  <span id="valPitch" class="font-mono text-indigo-300">0.92x</span>
+                </div>
+                <input id="sliderPitch" type="range" min="0.75" max="1.3" step="0.02" value="0.92" class="w-full accent-indigo-500 cursor-pointer" />
+              </label>
+              <label class="space-y-1.5">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-zinc-300">Ekspresi</span>
+                  <span id="valExpr" class="font-mono text-indigo-300">Natural</span>
+                </div>
+                <input id="sliderExpr" type="range" min="1" max="4" step="1" value="2" class="w-full accent-indigo-500 cursor-pointer" />
+              </label>
+              <label class="space-y-1.5">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-zinc-300">Volume Pemutar</span>
+                  <span id="valVolume" class="font-mono text-indigo-300">100%</span>
+                </div>
+                <input id="sliderVolume" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-indigo-500 cursor-pointer" />
+              </label>
             </div>
+            <div id="browserVoicePickerRow" class="hidden pt-2 border-t border-white/[0.06] space-y-1.5">
+              <label for="selectBrowserVoice" class="block text-[11px] font-semibold text-zinc-300">Pilih Suara Perangkat (Mode Browser)</label>
+              <select id="selectBrowserVoice" class="w-full rounded-xl bg-studio-card border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+          </div>
+
+          <!-- Tab 2: Sorotan Kalimat / Bagian -->
+          <div id="tabPanelHighlight" class="hidden p-4 space-y-3">
+            <div id="sentenceHighlightEmpty" class="text-center py-6 text-xs text-zinc-400">
+              Naskah panjang yang dibagi menjadi beberapa bagian akan muncul di sini saat diputar agar Anda bisa melompat ke bagian tertentu.
+            </div>
+            <div id="sentenceHighlightSection" class="hidden space-y-2.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-zinc-200">Klik bagian untuk memutar</span>
+                <span id="chunkSummaryBadge" class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 font-semibold tabular-nums">Memutar 1/1</span>
+              </div>
+              <div id="sentenceHighlightBox" class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Riwayat -->
+          <div id="tabPanelHistory" class="hidden p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-zinc-200">Riwayat Audio (<span id="historyCount">0</span>)</span>
+              <button id="btnClearHistory" type="button" class="hidden text-[11px] font-semibold text-rose-300 hover:text-rose-200">Hapus Semua</button>
+            </div>
+            <div id="historyEmpty" class="text-center py-6 text-xs text-zinc-400">Belum ada riwayat suara yang dihasilkan.</div>
+            <div id="historyList" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
           </div>
         </section>
       </div>
-    </div>
-  </main>
 
-  <!-- PANEL FITUR TRANSKRIP / SPEECH-TO-TEXT -->
-    <section id="sttSection" class="studio-surface rounded-2xl p-4 sm:p-5 space-y-4">
+      <!-- KOLOM KANAN: KOLEKSI 30 SUARA -->
+      <aside id="voiceLibraryPanel" class="lg:col-span-5 studio-panel rounded-2xl p-4 space-y-3.5 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Pustaka Suara AI</h2>
+            <p class="text-[11px] text-zinc-400">Menampilkan <strong id="voiceVisibleCount" class="text-zinc-200">30</strong> karakter unik</p>
+          </div>
+          <button id="btnClearVoiceFilter" type="button" class="hidden px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/10">Reset</button>
+        </div>
+
+        <input id="voiceSearchInput" type="search" placeholder="Cari nama, peran, atau karakter..." class="w-full rounded-xl bg-black/35 border border-white/10 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/35 border border-white/[0.06]">
+          <button type="button" data-gender-filter="all" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white shadow transition-all">Semua</button>
+          <button type="button" data-gender-filter="male" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-all">Pria</button>
+          <button type="button" data-gender-filter="female" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-all">Wanita</button>
+          <button type="button" data-gender-filter="anim" class="gender-tab py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-all">Animasi</button>
+        </div>
+
+        <div id="voiceGrid" class="custom-scroll space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+
+        <div id="voiceEmptyState" class="hidden text-center py-8 space-y-2">
+          <p class="text-xs text-zinc-400">Tidak ada karakter suara yang cocok.</p>
+          <button id="btnEmptyResetFilter" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Tampilkan Semua</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FITUR TRANSKRIP (SPEECH-TO-TEXT) & EXPORT JSON/SRT/VTT/TXT -->
+    <section id="sttSection" class="studio-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <span>Transkrip / Speech-to-Text</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Export JSON • SRT • VTT • TXT</span>
-          </h2>
-          <p class="text-[11px] text-zinc-400 mt-0.5">Rekam suara langsung (gratis) atau upload file audio/video (via Gemini API).</p>
+          <h2 class="text-sm sm:text-base font-bold text-white">Transkrip Suara ke Teks (Speech-to-Text)</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Rekam mikrofon langsung (gratis) atau unggah file audio/video (butuh Gemini API Key).</p>
         </div>
-        <span id="sttStatusBadge" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/[0.06] border border-white/10 text-zinc-300">Siap</span>
+        <span id="sttStatusBadge" class="px-2.5 py-1 rounded-full text-[10px] font-semibold border bg-white/[0.06] border-white/10 text-zinc-300">Siap</span>
       </div>
 
-      <!-- Kontrol Rekam & Upload -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <!-- Mode 1: Mikrofon Langsung (Gratis) -->
-        <div class="studio-subcard rounded-xl p-3 space-y-2.5">
-          <div class="text-xs font-bold text-zinc-100">1. Rekam Mikrofon (Gratis)</div>
-          <p class="text-[11px] text-zinc-400 leading-snug">Otomatis menulis teks &amp; timestamp saat kamu berbicara (tanpa API Key).</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Mode 1: Mikrofon -->
+        <div class="studio-subcard rounded-xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-white">1. Rekam Mikrofon Langsung (Gratis)</div>
+          <p class="text-[11px] text-zinc-400">Mengikuti bahasa yang dipilih di menu Bahasa Naskah. Terbaik di Chrome/Edge.</p>
           <div class="flex items-center gap-2">
-            <button id="btnSttMicStart" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
-              Mulai Rekam
-            </button>
-            <button id="btnSttMicStop" type="button" disabled class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 transition-colors disabled:opacity-40">
-              Stop
-            </button>
+            <button id="btnSttMicStart" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition-colors disabled:opacity-40">Mulai Rekam</button>
+            <button id="btnSttMicStop" type="button" disabled class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-zinc-200 transition-colors disabled:opacity-40">Stop Rekam</button>
           </div>
         </div>
 
-        <!-- Mode 2: Upload Audio/Video (Gemini API) -->
-        <div class="studio-subcard rounded-xl p-3 space-y-2.5">
-          <div class="text-xs font-bold text-zinc-100">2. Upload Audio / Video (AI)</div>
-          <p class="text-[11px] text-zinc-400 leading-snug">Mendukung .mp3, .wav, .m4a, .ogg, .mp4, .webm (memakai Gemini API Key).</p>
-          <div class="flex items-center gap-2">
-            <input id="sttFileInput" type="file" accept="audio/*,video/*" class="flex-1 min-w-0 text-[11px] text-zinc-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-violet-600/25 file:text-violet-200 hover:file:bg-violet-600/40 cursor-pointer" />
-            <button id="btnSttTranscribeFile" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white transition-colors shrink-0">
-              Transkrip
-            </button>
+        <!-- Mode 2: Upload File Audio/Video -->
+        <div class="studio-subcard rounded-xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-white">2. Upload File Audio / Video (AI Gemini)</div>
+          <p class="text-[11px] text-zinc-400">Unggah MP3, WAV, M4A, OGG, atau MP4 untuk transkrip otomatis ber-timestamp.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="sttFileInput" type="file" accept="audio/*,video/*" class="flex-1 min-w-0 text-[11px] text-zinc-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-500/20 file:text-indigo-200 hover:file:bg-indigo-500/30" />
+            <button id="btnSttTranscribeFile" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors disabled:opacity-40 shrink-0">Transkrip</button>
           </div>
         </div>
       </div>
 
       <!-- Hasil Transkrip -->
-      <div class="rounded-2xl bg-black/40 border border-white/[0.09] overflow-hidden">
+      <div class="space-y-2">
         <textarea
           id="sttOutputText"
           rows="4"
-          placeholder="Hasil transkrip akan muncul di sini..."
-          class="custom-scroll w-full bg-transparent px-4 py-3 text-sm leading-relaxed text-zinc-100 placeholder-zinc-500 focus:outline-none resize-y"
+          placeholder="Hasil transkrip akan muncul di sini. Anda juga bisa mengedit teksnya langsung sebelum di-export..."
+          class="custom-scroll w-full rounded-2xl bg-black/35 border border-white/10 p-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 leading-relaxed resize-y"
         ></textarea>
-        <div class="px-4 py-2 border-t border-white/[0.06] bg-white/[0.015] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
-          <span><strong id="sttSegCount" class="text-zinc-200">0</strong> segmen ber-timestamp</span>
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span class="text-zinc-400">Segmen timestamp: <strong id="sttSegCount" class="text-zinc-200">0</strong></span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSttExportJsonTop" type="button" class="text-emerald-300 hover:text-emerald-200 font-bold transition-colors">Export .JSON</button>
             <button id="btnSttCopyJson" type="button" class="text-indigo-300 hover:text-indigo-200 font-semibold transition-colors">Salin JSON</button>
             <span class="text-zinc-600">•</span>
             <button id="btnSttClear" type="button" class="text-zinc-400 hover:text-rose-300 font-semibold transition-colors">Bersihkan</button>
@@ -684,6 +432,7 @@
         </button>
       </div>
     </section>
+  </main>
 
   <!-- FLOATING STICKY BOTTOM AUDIO PLAYER DOCK -->
   <footer class="fixed bottom-0 inset-x-0 z-30 sm:p-3 pointer-events-none">
@@ -807,9 +556,6 @@
               Kunci API hanya tersimpan aman di browser HP/perangkat Anda sendiri dan tidak dikirim ke pemilik web. Tanpa API Key, Anda tetap bisa memakai tab <strong>Browser</strong> secara gratis dan mengunduh file <strong>.MP3</strong>.
             </p>
           </div>
-          <p class="text-[10px] text-zinc-400 mt-1.5 leading-relaxed">
-            Kosongkan kolom ini saat memakai pratinjau Gemini Canvas. Jika file dijalankan mandiri di luar Canvas, buat kunci gratis di <strong>aistudio.google.com/apikey</strong> lalu tempel di sini.
-          </p>
         </div>
 
         <p id="apiStorageWarn" class="hidden text-[10px] text-amber-300">
@@ -840,7 +586,6 @@
   <div id="downloadModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div id="dlModalBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
     <div class="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl border border-studio-border bg-studio-panel shadow-2xl overflow-hidden">
-      <!-- Header Modal -->
       <div class="px-5 py-4 border-b border-studio-border flex items-start justify-between gap-3 shrink-0">
         <div>
           <h3 class="text-base font-bold text-white">Unduh &amp; Simpan Audio</h3>
@@ -853,14 +598,11 @@
         </button>
       </div>
 
-      <!-- Body Scrollable -->
       <div class="custom-scroll p-5 space-y-4 overflow-y-auto">
-        <!-- Info Lingkungan Jujur -->
         <div id="dlEnvDiagBox" class="rounded-xl border border-studio-border bg-studio-card/70 p-3 text-[11px] text-zinc-300 leading-relaxed">
           Mendeteksi lingkungan browser...
         </div>
 
-        <!-- Panel Khusus Mode Browser Gratis (Langsung Unduh .MP3 via Cloudflare Worker!) -->
         <div id="dlBrowserOnlyWarn" class="hidden rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 space-y-3">
           <div>
             <p class="text-xs font-bold text-emerald-200">Mode Browser Gratis — Unduh .MP3 Aktif!</p>
@@ -878,24 +620,20 @@
           </div>
         </div>
 
-        <!-- Konten Unduhan WAV -->
         <div id="dlWavMethodsWrap" class="space-y-4">
-          <!-- Nama File -->
           <div>
             <label for="dlFilenameInput" class="block text-xs font-semibold text-zinc-200 mb-1.5">Nama File</label>
             <input id="dlFilenameInput" type="text" value="suaralab-ardi.wav" class="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
           </div>
 
-          <!-- Feedback Unduhan -->
           <div id="dlFeedbackBox" class="hidden rounded-xl p-3 text-[11px] leading-relaxed border"></div>
 
-          <!-- Metode 1: Link Unduh Langsung (Blob URL) -->
           <div class="rounded-xl border border-studio-border bg-studio-card p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-white">1. Unduh Langsung (Rekomendasi)</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Blob URL</span>
             </div>
-            <p class="text-[11px] text-zinc-400">Klik tombol asli di bawah (tanpa tab baru). Jika browser Anda tidak memblokir sandbox, file langsung tersimpan ke folder Downloads.</p>
+            <p class="text-[11px] text-zinc-400">Klik tombol asli di bawah (tanpa tab baru).</p>
             <a id="dlDirectLink" href="#" download="suaralab.wav" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -906,40 +644,31 @@
             </a>
           </div>
 
-          <!-- Metode 2 & 3: File Picker & Share Sheet HP -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="rounded-xl border border-studio-border bg-studio-card p-3 space-y-2">
               <div class="text-xs font-bold text-white">2. Simpan ke Perangkat</div>
               <p class="text-[10px] text-zinc-400">Dialog simpan native OS (Chrome/Edge desktop).</p>
-              <button id="btnSaveFilePicker" type="button" class="w-full px-3 py-2 rounded-lg text-[11px] font-semibold bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/35 text-indigo-200 transition-colors">
-                Pilih Lokasi Simpan
-              </button>
+              <button id="btnSaveFilePicker" type="button" class="w-full px-3 py-2 rounded-lg text-[11px] font-semibold bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/35 text-indigo-200 transition-colors">Pilih Lokasi Simpan</button>
             </div>
             <div class="rounded-xl border border-studio-border bg-studio-card p-3 space-y-2">
               <div class="text-xs font-bold text-white">3. Bagikan / Simpan (HP)</div>
               <p class="text-[10px] text-zinc-400">Menu Share native Android &amp; iOS.</p>
-              <button id="btnDownloadMobile" type="button" class="w-full px-3 py-2 rounded-lg text-[11px] font-semibold bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/35 text-violet-200 transition-colors">
-                Bagikan / Simpan File
-              </button>
+              <button id="btnDownloadMobile" type="button" class="w-full px-3 py-2 rounded-lg text-[11px] font-semibold bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/35 text-violet-200 transition-colors">Bagikan / Simpan File</button>
             </div>
           </div>
 
-          <!-- Metode 4: Player Bawaan Browser -->
           <div class="rounded-xl border border-studio-border bg-studio-card p-3.5 space-y-2">
             <div class="text-xs font-bold text-white">4. Player Bawaan Browser</div>
-            <p class="text-[11px] text-zinc-400">Klik menu titik tiga (⋮) pada player di bawah, atau klik kanan → <strong>Save audio as...</strong> (tekan lama di HP).</p>
+            <p class="text-[11px] text-zinc-400">Klik menu titik tiga (⋮) pada player di bawah, atau klik kanan → <strong>Save audio as...</strong></p>
             <audio id="dlNativeAudio" controls class="w-full h-10 rounded-lg"></audio>
           </div>
 
-          <!-- Metode 5: Darurat Anti-Blokir Base64 -->
           <div class="rounded-xl border border-amber-500/25 bg-studio-card p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-amber-200">5. Darurat Anti-Blokir Sandbox (Salin Base64)</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">100% Lolos</span>
             </div>
-            <p class="text-[11px] text-zinc-400 leading-relaxed">
-              Jika pratinjau memblokir semua unduhan browser, salin data Base64 audio ke clipboard lalu jalankan satu perintah di terminal untuk membuat file <strong class="text-zinc-200">.wav</strong> asli.
-            </p>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">Salin data Base64 audio lalu jalankan satu perintah terminal untuk membuat file <strong class="text-zinc-200">.wav</strong> asli.</p>
             <button id="btnCopyBase64" type="button" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-100 transition-colors">
               <span id="btnCopyBase64Label">Salin Base64 Audio</span>
             </button>
@@ -952,10 +681,9 @@
             <textarea id="b64PreviewBox" readonly rows="2" placeholder="Teks Base64 akan tampil di sini jika clipboard otomatis diblokir..." class="hidden w-full rounded-lg bg-studio-bg border border-studio-border p-2 text-[10px] font-mono text-zinc-300 focus:outline-none"></textarea>
           </div>
 
-          <!-- Metode 6: Panduan Mandiri -->
           <div class="rounded-xl border border-studio-border bg-studio-bg/60 p-3 text-[11px] text-zinc-400 leading-relaxed space-y-1">
             <div class="font-semibold text-zinc-200">6. Cara Agar Bebas Blokir Permanen</div>
-            <p>Salin kode file ini, simpan sebagai <strong>suaralab.html</strong>, lalu buka langsung di Chrome / Edge / Safari (di luar iframe preview atau WebView aplikasi media sosial).</p>
+            <p>Salin kode file ini, simpan sebagai <strong>suaralab.html</strong>, lalu buka langsung di Chrome / Edge / Safari.</p>
           </div>
         </div>
       </div>
@@ -972,7 +700,7 @@
       // =======================================================================
       // 1. KONFIGURASI, 30 KARAKTER SUARA UNIK, BAHASA & NADA CERITA
       // =======================================================================
-      const apiKey = ""; // Leave as-is: otomatis diisi oleh runtime Gemini Canvas
+      const apiKey = "";
       const SUARALAB_WORKER_URL = "https://suaralab-tts.ahmadnurkholiq745.workers.dev";
       const STORAGE_HISTORY_KEY = 'suaralab_history_v6';
       const STORAGE_APIKEY_KEY = 'suaralab_custom_apikey_v1';
@@ -1397,7 +1125,6 @@
         return String(langCode || 'id-ID').split('-')[0] || 'id';
       };
 
-      // Fungsi Unduh MP3 Gratis via Cloudflare Worker
       const unduhMp3Gratis = async (teks, triggerBtn = null) => {
         const cleanText = String(teks || '').trim();
         if (!cleanText) {
@@ -2792,7 +2519,6 @@
         if (el.audioPlayer?.duration > 0) el.audioPlayer.currentTime = ((parseFloat(el.seekBar.value) || 0) / 100) * el.audioPlayer.duration;
       });
 
-      // Klik tombol Unduh: jika mode Browser (tanpa WAV) langsung unduh MP3 gratis!
       const handleDownloadClick = (btn) => {
         const hasWav = Boolean(state.currentWavBlob && state.currentWavBlob.size > 44);
         if ((state.engine === 'browser' || state.lastSourceWasBrowser) && !hasWav) {
@@ -2900,6 +2626,7 @@
       });
     }
   </script>
+
   <!-- FITUR TRANSKRIP (SPEECH-TO-TEXT) & EXPORT JSON/SRT/VTT/TXT -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -2910,15 +2637,11 @@
       const outputText = document.getElementById('sttOutputText');
       const segCount = document.getElementById('sttSegCount');
       const statusBadge = document.getElementById('sttStatusBadge');
-      // Export JSON
-document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
-  const payload = buildPayload();
-  if (!payload.fullText) { alert('Belum ada teks transkrip.'); return; }
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  const jsonStr = JSON.stringify(payload, null, 2);
-  downloadFile(jsonStr, `suaralab-transkrip-${stamp}.json`, 'application/json;charset=utf-8');
-  setStatus('File .json diunduh', 'green');
-});
+      const btnExportJsonTop = document.getElementById('btnSttExportJsonTop');
+      const btnExportJson = document.getElementById('btnSttExportJson');
+      const btnExportSrt = document.getElementById('btnSttExportSrt');
+      const btnExportVtt = document.getElementById('btnSttExportVtt');
+      const btnExportTxt = document.getElementById('btnSttExportTxt');
       const btnCopyJson = document.getElementById('btnSttCopyJson');
       const btnClear = document.getElementById('btnSttClear');
 
@@ -2981,116 +2704,15 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       };
 
-      // Mode 1: Rekam Mikrofon (Web Speech API - Gratis)
-      btnMicStart?.addEventListener('click', () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          alert('Browser ini tidak mendukung Web Speech Recognition. Gunakan Chrome/Edge atau mode Upload File.');
+      const exportJson = () => {
+        const payload = buildPayload();
+        if (!payload.fullText) {
+          alert('Belum ada teks transkrip.');
           return;
         }
-        recognition = new SR();
-        recognition.lang = document.getElementById('selectLanguage')?.value || 'id-ID';
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        micStartTime = Date.now();
-        let lastEnd = 0;
-
-        recognition.onstart = () => {
-          btnMicStart.disabled = true;
-          btnMicStop.disabled = false;
-          setStatus('Merekam...', 'red');
-        };
-        recognition.onresult = (event) => {
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const res = event.results[i];
-            if (res.isFinal) {
-              const nowSec = Number(((Date.now() - micStartTime) / 1000).toFixed(2));
-              const txt = res[0].transcript.trim();
-              if (txt) {
-                sttSegments.push({ id: sttSegments.length + 1, start: lastEnd, end: Math.max(lastEnd + 0.5, nowSec), text: txt });
-                lastEnd = Math.max(lastEnd + 0.5, nowSec);
-                outputText.value = sttSegments.map((s) => s.text).join(' ');
-                updateMeta();
-              }
-            }
-          }
-        };
-        recognition.onerror = (e) => {
-          setStatus(`Error: ${e.error}`, 'red');
-        };
-        recognition.onend = () => {
-          btnMicStart.disabled = false;
-          btnMicStop.disabled = true;
-<!-- FITUR TRANSKRIP (SPEECH-TO-TEXT) & EXPORT JSON/SRT/VTT/TXT -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const btnMicStart = document.getElementById('btnSttMicStart');
-      const btnMicStop = document.getElementById('btnSttMicStop');
-      const fileInput = document.getElementById('sttFileInput');
-      const btnTransFile = document.getElementById('btnSttTranscribeFile');
-      const outputText = document.getElementById('sttOutputText');
-      const segCount = document.getElementById('sttSegCount');
-      const statusBadge = document.getElementById('sttStatusBadge');
-      const btnCopyJson = document.getElementById('btnSttCopyJson');
-      const btnClear = document.getElementById('btnSttClear');
-
-      if (!outputText) return;
-
-      let sttSegments = [];
-      let recognition = null;
-      let micStartTime = 0;
-
-      const setStatus = (text, color = 'zinc') => {
-        if (!statusBadge) return;
-        const map = {
-          zinc: 'bg-white/[0.06] border-white/10 text-zinc-300',
-          green: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200',
-          red: 'bg-rose-500/15 border-rose-400/30 text-rose-200',
-          indigo: 'bg-indigo-500/15 border-indigo-400/30 text-indigo-200',
-        };
-        statusBadge.className = `px-2.5 py-1 rounded-full text-[10px] font-semibold border ${map[color] || map.zinc}`;
-        statusBadge.textContent = text;
-      };
-
-      const updateMeta = () => {
-        if (segCount) segCount.textContent = String(sttSegments.length);
-      };
-
-      const fmtSec = (sec, sep = ',') => {
-        const s = Math.max(0, Number(sec) || 0);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const r = Math.floor(s % 60);
-        const ms = Math.round((s - Math.floor(s)) * 1000);
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}${sep}${String(ms).padStart(3, '0')}`;
-      };
-
-      const buildPayload = () => {
-        const fullText = outputText.value.trim();
-        const segs = sttSegments.length
-          ? sttSegments
-          : (fullText ? [{ id: 1, start: 0, end: Math.max(2, fullText.split(/\s+/).length * 0.45), text: fullText }] : []);
-        const lang = document.getElementById('selectLanguage')?.value || 'id-ID';
-        return {
-          app: 'SuaraLab',
-          language: lang,
-          createdAt: new Date().toISOString(),
-          segmentCount: segs.length,
-          fullText,
-          segments: segs,
-        };
-      };
-
-      const downloadFile = (content, filename, mime) => {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        downloadFile(JSON.stringify(payload, null, 2), `suaralab-transkrip-${stamp}.json`, 'application/json;charset=utf-8');
+        setStatus('File .json diunduh', 'green');
       };
 
       // Mode 1: Rekam Mikrofon (Web Speech API - Gratis)
@@ -3146,7 +2768,10 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
       // Mode 2: Upload File Audio/Video (Gemini API)
       btnTransFile?.addEventListener('click', async () => {
         const file = fileInput?.files?.[0];
-        if (!file) { alert('Pilih file audio atau video terlebih dahulu.'); return; }
+        if (!file) {
+          alert('Pilih file audio atau video terlebih dahulu.');
+          return;
+        }
 
         let key = '';
         try { key = (localStorage.getItem('suaralab_custom_apikey_v1') || '').trim(); } catch {}
@@ -3227,16 +2852,11 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
       });
 
       // Export JSON
-      document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
-        const payload = buildPayload();
-        if (!payload.fullText) { alert('Belum ada teks transkrip.'); return; }
-        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-        downloadFile(JSON.stringify(payload, null, 2), `suaralab-transkrip-${stamp}.json`, 'application/json;charset=utf-8');
-        setStatus('File .json diunduh', 'green');
-      });
+      btnExportJsonTop?.addEventListener('click', exportJson);
+      btnExportJson?.addEventListener('click', exportJson);
 
       // Export SRT
-      document.getElementById('btnSttExportSrt')?.addEventListener('click', () => {
+      btnExportSrt?.addEventListener('click', () => {
         const payload = buildPayload();
         if (!payload.fullText) { alert('Belum ada teks transkrip.'); return; }
         const srt = payload.segments
@@ -3247,7 +2867,7 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
       });
 
       // Export VTT
-      document.getElementById('btnSttExportVtt')?.addEventListener('click', () => {
+      btnExportVtt?.addEventListener('click', () => {
         const payload = buildPayload();
         if (!payload.fullText) { alert('Belum ada teks transkrip.'); return; }
         const vtt = 'WEBVTT\n\n' + payload.segments
@@ -3258,7 +2878,7 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
       });
 
       // Export TXT
-      document.getElementById('btnSttExportTxt')?.addEventListener('click', () => {
+      btnExportTxt?.addEventListener('click', () => {
         const fullText = outputText.value.trim();
         if (!fullText) { alert('Belum ada teks transkrip.'); return; }
         downloadFile(fullText, 'suaralab-transkrip.txt', 'text/plain;charset=utf-8');
@@ -3286,6 +2906,6 @@ document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
         setStatus('Siap', 'zinc');
       });
     });
-          </script>
+  </script>
 </body>
 </html>
