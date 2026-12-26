@@ -2910,6 +2910,15 @@
       const outputText = document.getElementById('sttOutputText');
       const segCount = document.getElementById('sttSegCount');
       const statusBadge = document.getElementById('sttStatusBadge');
+      // Export JSON
+document.getElementById('btnSttExportJson')?.addEventListener('click', () => {
+  const payload = buildPayload();
+  if (!payload.fullText) { alert('Belum ada teks transkrip.'); return; }
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  const jsonStr = JSON.stringify(payload, null, 2);
+  downloadFile(jsonStr, `suaralab-transkrip-${stamp}.json`, 'application/json;charset=utf-8');
+  setStatus('File .json diunduh', 'green');
+});
       const btnCopyJson = document.getElementById('btnSttCopyJson');
       const btnClear = document.getElementById('btnSttClear');
 
